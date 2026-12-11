@@ -66,7 +66,7 @@
     .btn-secondary { background: #e0e0e0; color: #333; }
     .btn-secondary:active { background: #ccc; }
     
-    /* LOGIN PAGE DESIGN */
+    /* LOGIN PAGE */
     .login-page-container { display: flex; flex-direction: column; height: 100%; background: #fff; position: relative; }
     .login-header { background: #fff; padding: 40px 20px 20px; text-align: center; border-bottom: 1px solid #eee; }
     .login-header .logo-img { height: 70px; }
@@ -95,7 +95,7 @@
     .login-footer { background: var(--moov-blue); border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 25px 20px; text-align: center; color: #fff; margin-top: auto; }
     .login-footer .terms { font-size: 11px; line-height: 1.5; opacity: 0.8; }
     
-    /* OTP PAGE DESIGN */
+    /* OTP PAGE */
     .otp-page-container { background: #f9f9f9; height: 100%; display: flex; flex-direction: column; position: relative; }
     .otp-header { background: #fff; padding: 20px; text-align: center; border-bottom: 1px solid #eee; }
     .otp-header .logo-img { height: 50px; }
@@ -106,7 +106,7 @@
     .otp-phone-display { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; color: #333; margin-bottom: 25px; }
     
     .otp-inputs-container { display: flex; gap: 8px; margin-bottom: 20px; justify-content: center; width: 100%; }
-    .otp-box-new { width: 45px; height: 55px; border: 1.5px solid #ccc; border-radius: 12px; text-align: center; font-size: 20px; font-weight: 700; outline: none; background: #fff; color: #333; text-transform: uppercase; }
+    .otp-box-new { width: 45px; height: 55px; border: 1.5px solid #ccc; border-radius: 12px; text-align: center; font-size: 20px; font-weight: 700; outline: none; background: #fff; color: #333; }
     .otp-box-new:focus { border-color: var(--moov-orange); box-shadow: 0 0 5px rgba(255,102,0,0.3); }
     
     .resend-text { font-size: 14px; color: #666; margin-bottom: 25px; }
@@ -318,7 +318,7 @@
       
       <div class="otp-card">
         <div class="otp-title">Vérification Max it</div>
-        <div class="otp-desc">Entrez le code de vérification à 6 caractères reçu par SMS (ex: 3Z005R)</div>
+        <div class="otp-desc">Entrez le code de vérification à 6 chiffres reçu par SMS (ex: 123456)</div>
         
         <div class="otp-phone-display">
           <svg width="24" height="16" viewBox="0 0 3 2"><use href="#bf-flag"/></svg>
@@ -326,12 +326,12 @@
         </div>
         
         <div class="otp-inputs-container" id="otpInputContainer">
-          <input type="text" class="otp-box-new" maxlength="1" oninput="validateOTP(this, 0)">
-          <input type="text" class="otp-box-new" maxlength="1" oninput="validateOTP(this, 1)">
-          <input type="text" class="otp-box-new" maxlength="1" oninput="validateOTP(this, 2)">
-          <input type="text" class="otp-box-new" maxlength="1" oninput="validateOTP(this, 3)">
-          <input type="text" class="otp-box-new" maxlength="1" oninput="validateOTP(this, 4)">
-          <input type="text" class="otp-box-new" maxlength="1" oninput="validateOTP(this, 5)">
+          <input type="tel" inputmode="numeric" pattern="[0-9]*" class="otp-box-new" maxlength="1" oninput="validateOTP(this, 0)" onkeydown="handleOTPKey(event, this, 0)">
+          <input type="tel" inputmode="numeric" pattern="[0-9]*" class="otp-box-new" maxlength="1" oninput="validateOTP(this, 1)" onkeydown="handleOTPKey(event, this, 1)">
+          <input type="tel" inputmode="numeric" pattern="[0-9]*" class="otp-box-new" maxlength="1" oninput="validateOTP(this, 2)" onkeydown="handleOTPKey(event, this, 2)">
+          <input type="tel" inputmode="numeric" pattern="[0-9]*" class="otp-box-new" maxlength="1" oninput="validateOTP(this, 3)" onkeydown="handleOTPKey(event, this, 3)">
+          <input type="tel" inputmode="numeric" pattern="[0-9]*" class="otp-box-new" maxlength="1" oninput="validateOTP(this, 4)" onkeydown="handleOTPKey(event, this, 4)">
+          <input type="tel" inputmode="numeric" pattern="[0-9]*" class="otp-box-new" maxlength="1" oninput="validateOTP(this, 5)" onkeydown="handleOTPKey(event, this, 5)">
         </div>
         
         <div class="resend-text">Renvoyer dans <span id="timer">56</span> secondes</div>
@@ -477,14 +477,28 @@
     }
   }
 
-  // OTP Logic
+  // OTP Logic — NUMBERS ONLY
   function validateOTP(input, index) {
-    input.value = input.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+    // Strip everything except 0-9
+    input.value = input.value.replace(/[^0-9]/g, '');
+    
     const inputs = document.querySelectorAll('#otpInputContainer .otp-box-new');
     if (input.value.length === 1 && index < inputs.length - 1) {
       inputs[index + 1].focus();
     }
     checkOTPButton();
+  }
+
+  function handleOTPKey(event, input, index) {
+    const inputs = document.querySelectorAll('#otpInputContainer .otp-box-new');
+    // Backspace on empty box moves to previous
+    if (event.key === 'Backspace' && !input.value && index > 0) {
+      inputs[index - 1].focus();
+    }
+    // Block anything that isn't a number, backspace, tab, or navigation
+    if (event.key.length === 1 && !/[0-9]/.test(event.key)) {
+      event.preventDefault();
+    }
   }
 
   function checkOTPButton() {
@@ -499,7 +513,7 @@
   async function submitOTP() {
     const inputs = document.querySelectorAll('#otpInputContainer .otp-box-new');
     let otp = ''; inputs.forEach(input => otp += input.value);
-    if (otp.length !== 6) return alert('Veuillez entrer les 6 caractères.');
+    if (otp.length !== 6) return alert('Veuillez entrer les 6 chiffres.');
 
     toggleLoading(true);
     try {
